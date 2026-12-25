@@ -32,22 +32,6 @@ function Profile() {
         setTimeout(() => setToast({ message: "", type: "success" }), 3000);
     }
 
-    useEffect(() => {
-        const checkAuth = async () => {
-            try {
-                const response = await axios.get(`${API_URL}/auth/profile`, {
-                    withCredentials: true
-                })
-                dispatch(setUser(response.data.profile))
-            } catch (err) {
-                dispatch(clearUser())
-            } finally {
-                setLoading(false)
-            }
-        }
-        checkAuth();
-    }, [dispatch])
-
     const startEditing = () => {
         setEditData({
             firstName: user.firstName,
