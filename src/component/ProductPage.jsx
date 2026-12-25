@@ -5,7 +5,7 @@ import { addItem } from './slice/CartSlice'
 import { FaArrowLeft } from "react-icons/fa";
 import ProductPageShimmer from './ProductPageShimmer'
 import '../Css/ProductPage.css'
-import { URL } from '../constant.js'
+import {API_URL} from '../constant.js'
 
 function ProductPage() {
     const navigate = useNavigate()
@@ -42,8 +42,9 @@ function ProductPage() {
         }
 
         try {
-            const response = await fetch(`${URL}/cart`, {
+            const response = await fetch(`${API_URL}/cart`, {
                 method: "POST",
+                credentials: 'include',
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(data)
             })

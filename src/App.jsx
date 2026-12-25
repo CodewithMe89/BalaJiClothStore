@@ -2,7 +2,7 @@ import { useState,useEffect } from 'react'
 import Nav from './component/Nav.jsx'
 import { Outlet } from "react-router-dom"
 import {useDispatch} from 'react-redux'
-import { URL } from './constant.js'
+import {API_URL} from './constant.js'
 import {addProductData} from './component/slice/ProductSlice'
 import {addAllItem} from './component/slice/CartSlice'
 
@@ -11,7 +11,7 @@ function App() {
 
   const fetchCartData = async () => {
     try{
-      const result = await fetch(`${URL}/cart`);
+      const result = await fetch(`${API_URL}/cart`);
       const data = await result.json();
       dispatch(addAllItem(data.cartItem))
     }catch(err){
@@ -20,7 +20,7 @@ function App() {
   }
   const fetchProductData = async () =>{
     try{
-      const result = await fetch(`${URL}/product`)
+      const result = await fetch(`${API_URL}/product`)
       const data = await result.json();
       dispatch(addProductData(data.productData))
     }catch(err){

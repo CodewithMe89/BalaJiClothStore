@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import axios from 'axios'
-import {authURL} from '../constant.js'
+import {API_URL} from '../constant.js'
 
 function Signup({ onSignupSuccess, switchToLogin }) {
     const [firstName, setfirstName] = useState("");
@@ -14,7 +14,7 @@ function Signup({ onSignupSuccess, switchToLogin }) {
         e.preventDefault();
         const signupData = {firstName,lastName,email,password,gender};
         try {
-            const response = await axios.post(`${authURL}/signup`,
+            const response = await axios.post(`${API_URL}/auth/signup`,
                 signupData,
                 { withCredentials: true }
             );

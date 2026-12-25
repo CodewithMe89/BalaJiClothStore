@@ -1,2 +1,1 @@
-export const URL = "https://bala-ji-backend.vercel.app"
-export const authURL = "https://auth-backend1-six.vercel.app"
+export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';

@@ -1,20 +1,28 @@
 import { useState, useEffect } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
 import axios from 'axios'
 import Login from './Login'
 import Signup from './Signup'
 import Toast from './Toast'
+import { setUser, clearUser } from './slice/UserSlice.js'
 import '../Css/LoginSignupForm.css'
-import { authURL } from '../constant.js'
+import { API_URL } from '../constant.js'
 
 function Profile() {
-    const [user, setUser] = useState(null);
+    const user = useSelector((state) => state.user);
+    const dispatch = useDispatch();
+
     const [isLogin, setIsLogin] = useState(true)
     const [loading, setLoading] = useState(true)
     const [isEditing, setIsEditing] = useState(false)
     const [toast, setToast] = useState({ message: "", type: "success" });
 
     const [editData, setEditData] = useState({
-        firstName: "", lastName: "", email: "", password: "", gender: ""
+        firstName: "",
+        lastName: "",
+        email: "",
+        password: "",
+        gender: "",
     })
     const [error, setError] = useState("")
 
@@ -27,18 +35,18 @@ function Profile() {
     useEffect(() => {
         const checkAuth = async () => {
             try {
-                const response = await axios.get(`${authURL}/profile`, {
+                const response = await axios.get(`${API_URL}/auth/profile`, {
                     withCredentials: true
-                });
-                setUser(response.data.profile);
+                })
+                dispatch(setUser(response.data.profile))
             } catch (err) {
-                setUser(null)
+                dispatch(clearUser())
             } finally {
                 setLoading(false)
             }
         }
         checkAuth();
-    }, [])
+    }, [dispatch])
 
     const startEditing = () => {
         setEditData({
@@ -58,10 +66,12 @@ function Profile() {
     const handleUpdate = async (e) => {
         e.preventDefault();
         try {
-            const response = await axios.patch(`${authURL}/profile`, editData, {
-                withCredentials: true
-            });
-            setUser(response.data.updatedProfile);
+            const response = await axios.patch(
+                `${API_URL}/auth/profile`,
+                editData,
+                { withCredentials: true }
+            );
+            dispatch(setUser(response.data.updatedProfile))
             setIsEditing(false);
             setError("");
             showToast("Profile updated successfully!");
@@ -73,22 +83,25 @@ function Profile() {
 
     const handleLogout = async () => {
         try {
-            await axios.post(`${authURL}/logout`, {}, { withCredentials: true });
-            setUser(null);
+            await axios.post(
+                `${API_URL}/auth/logout`,
+                {},
+                { withCredentials: true }
+            );
+            dispatch(clearUser());
             showToast("Logged out successfully!");
         } catch (err) {
-            showToast("Logout failed", "error");
+            showToast("Logout failed", err);
         }
     }
 
-    // ye do functions Login/Signup ko pass karenge - user set + toast dono ek saath
     const handleLoginSuccess = (userData) => {
-        setUser(userData);
+        dispatch(setUser(userData))
         showToast("Logged in successfully!");
     }
 
     const handleSignupSuccess = (userData) => {
-        setUser(userData);
+        dispatch(setUser(userData))
         showToast("Account created successfully!");
     }
 
@@ -102,9 +115,12 @@ function Profile() {
                     {!isEditing ? (
                         <>
                             <div className="profile-avatar">
-                                {user.firstName?.[0]}{user.lastName?.[0]}
+                                {user.firstName?.[0]}
+                                {user.lastName?.[0]}
                             </div>
-                            <h2>Welcome, {user.firstName} {user.lastName}</h2>
+                            <h2>
+                                Welcome, {user.firstName} {user.lastName}
+                            </h2>
                             <p data-label="Email">{user.email}</p>
                             <p data-label="Gender">{user.gender}</p>
                             <button onClick={startEditing}>Edit Profile</button>
@@ -114,36 +130,102 @@ function Profile() {
                         <form className="form" onSubmit={handleUpdate}>
                             <h2>Edit Profile</h2>
                             {error && <p className="error-text">{error}</p>}
-                            <input type="text" name="firstName" placeholder="First Name" value={editData.firstName} onChange={handleEditChange} />
-                            <input type="text" name="lastName" placeholder="Last Name" value={editData.lastName} onChange={handleEditChange} />
-                            <input type="email" name="email" placeholder="Email" value={editData.email} onChange={handleEditChange} />
-                            <input type="password" name="password" placeholder="New Password (optional)" value={editData.password} onChange={handleEditChange} />
+                            <input
+                                type="text"
+                                name="firstName"
+                                placeholder="First Name"
+                                value={editData.firstName}
+                                onChange={handleEditChange}
+                            />
+                            <input
+                                type="text"
+                                name="lastName"
+                                placeholder="Last Name"
+                                value={editData.lastName}
+                                onChange={handleEditChange}
+                            />
+                            <input
+                                type="email"
+                                name="email"
+                                placeholder="Email"
+                                value={editData.email}
+                                onChange={handleEditChange}
+                            />
+                            <input
+                                type="password"
+                                name="password"
+                                placeholder="New Password (optional)"
+                                value={editData.password}
+                                onChange={handleEditChange}
+                            />
                             <div className="gender">
                                 <label>
-                                    <input type="radio" name="gender" value="male" checked={editData.gender === "male"} onChange={handleEditChange} /> Male
+                                    <input
+                                        type="radio"
+                                        name="gender"
+                                        value="male"
+                                        checked={editData.gender === 'male'}
+                                        onChange={handleEditChange}
+                                    />{' '}
+                                    Male
                                 </label>
                                 <label>
-                                    <input type="radio" name="gender" value="female" checked={editData.gender === "female"} onChange={handleEditChange} /> Female
+                                    <input
+                                        type="radio"
+                                        name="gender"
+                                        value="female"
+                                        checked={editData.gender === 'female'}
+                                        onChange={handleEditChange}
+                                    />{' '}
+                                    Female
                                 </label>
                                 <label>
-                                    <input type="radio" name="gender" value="others" checked={editData.gender === "others"} onChange={handleEditChange} /> Others
+                                    <input
+                                        type="radio"
+                                        name="gender"
+                                        value="others"
+                                        checked={editData.gender === 'others'}
+                                        onChange={handleEditChange}
+                                    />{' '}
+                                    Others
                                 </label>
                             </div>
                             <button type="submit">Save Changes</button>
-                            <button type="button" onClick={() => setIsEditing(false)}>Cancel</button>
+                            <button
+                                type="button"
+                                onClick={() => setIsEditing(false)}
+                            >
+                                Cancel
+                            </button>
                         </form>
                     )}
                 </div>
             ) : (
                 <div className="form-container">
                     <div className="form-toggle">
-                        <button className={isLogin ? 'active' : ""} onClick={() => setIsLogin(true)}>SignIn</button>
-                        <button className={!isLogin ? 'active' : ""} onClick={() => setIsLogin(false)}>SignUp</button>
+                        <button
+                            className={isLogin ? 'active' : ''}
+                            onClick={() => setIsLogin(true)}
+                        >
+                            SignIn
+                        </button>
+                        <button
+                            className={!isLogin ? 'active' : ''}
+                            onClick={() => setIsLogin(false)}
+                        >
+                            SignUp
+                        </button>
                     </div>
                     {isLogin ? (
-                        <Login onLoginSuccess={handleLoginSuccess} switchToSignup={() => setIsLogin(false)} />
+                        <Login
+                            onLoginSuccess={handleLoginSuccess}
+                            switchToSignup={() => setIsLogin(false)}
+                        />
                     ) : (
-                        <Signup onSignupSuccess={handleSignupSuccess} switchToLogin={() => setIsLogin(true)} />
+                        <Signup
+                            onSignupSuccess={handleSignupSuccess}
+                            switchToLogin={() => setIsLogin(true)}
+                        />
                     )}
                 </div>
             )}
