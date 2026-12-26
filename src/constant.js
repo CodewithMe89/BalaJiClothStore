@@ -1,1 +1,1 @@
-export const API_URL = import.meta.env.BACKEND_URL || 'http://localhost:3000/api';
+export const API_URL = "https://bala-ji-backend.vercel.app/api";
