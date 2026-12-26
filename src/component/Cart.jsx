@@ -1,4 +1,5 @@
 import { useSelector, useDispatch } from 'react-redux';
+import { Link } from 'react-router-dom';
 import {
     removeItem,
     increaseCartQuantity,
@@ -13,45 +14,24 @@ const Cart = () => {
     const cartItems = useSelector((state) => state.cart);
     const dispatch = useDispatch();
 
-    const handleIncrease = async (_id) => {
+    const updateQuantity = async (_id, action) => {
         try {
             const response = await fetch(`${API_URL}/cart/${_id}`, {
                 method: 'PUT',
                 credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    action: 'increment',
-                }),
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action }),
             });
             if (!response.ok) {
-                throw new Error('Failed to increase Quantity');
+                throw new Error(`Failed to ${action} quantity`);
             }
-            dispatch(increaseCartQuantity(_id));
-        } catch (err) {
-            console.log(err);
-        }
-    };
-
-    const handleDecrease = async (_id) => {
-        try {
-            const response = await fetch(`${API_URL}/cart/${_id}`, {
-                method: 'PUT',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    action: 'decrement',
-                }),
-            });
-            if (!response.ok) {
-                throw new Error('Failed to decrease Quantity');
+            if (action === 'increment') {
+                dispatch(increaseCartQuantity(_id));
+            } else {
+                dispatch(decreaseCartQuantity(_id));
             }
-            dispatch(decreaseCartQuantity(_id));
         } catch (err) {
-            console.log(err);
+            console.error(err);
         }
     };
 
@@ -61,16 +41,12 @@ const Cart = () => {
                 method: 'DELETE',
                 credentials: 'include',
             });
-            const data = await response.json();
-
             if (!response.ok) {
-                throw new Error('Failed to delete Cart Item');
+                throw new Error('Failed to delete cart item');
             }
-
             dispatch(removeItem(_id));
-            console.log(data.message);
         } catch (err) {
-            console.log(err);
+            console.error(err);
         }
     };
 
@@ -90,7 +66,7 @@ const Cart = () => {
 
     const finalPrice = totalPrice - totalDiscount;
 
-    if (cartItems.length === 0) {
+    if (!Array.isArray(cartItems) || cartItems.length === 0) {
         return (
             <section className="empty-cart">
                 <img
@@ -99,6 +75,9 @@ const Cart = () => {
                 />
                 <h2>Your Cart is Empty</h2>
                 <p>Looks like you haven't added anything yet.</p>
+                <Link to="/products" className="empty-cart-btn">
+                    Browse Products
+                </Link>
             </section>
         );
     }
@@ -108,23 +87,26 @@ const Cart = () => {
             <div className="cart-left">
                 <div className="cart-heading">
                     <h2>Shopping Cart</h2>
-                    <span>{cartItems.length} Items</span>
+                    <span>
+                        {cartItems.length}{' '}
+                        {cartItems.length === 1 ? 'Item' : 'Items'}
+                    </span>
                 </div>
                 {cartItems.map((item) => (
                     <CartItem
                         key={item._id}
                         item={item}
-                        onIncrease={() => handleIncrease(item._id)}
-                        onDecrease={() => handleDecrease(item._id)}
+                        onIncrease={() => updateQuantity(item._id, 'increment')}
+                        onDecrease={() => updateQuantity(item._id, 'decrement')}
                         onRemove={() => handleRemove(item._id)}
                     />
                 ))}
             </div>
             <div className="cart-right">
                 <PriceSummary
-                    totalPrice={totalPrice}
-                    totalDiscount={totalDiscount}
-                    finalPrice={finalPrice}
+                    totalPrice={Math.round(totalPrice)}
+                    totalDiscount={Math.round(totalDiscount)}
+                    finalPrice={Math.round(finalPrice)}
                     totalItems={cartItems.length}
                 />
             </div>

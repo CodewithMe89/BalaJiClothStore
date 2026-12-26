@@ -1,51 +1,50 @@
-import { useState, useEffect } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
-import axios from 'axios'
-import Login from './Login'
-import Signup from './Signup'
-import Toast from './Toast'
-import { setUser, clearUser } from './slice/UserSlice.js'
-import '../Css/LoginSignupForm.css'
-import { API_URL } from '../constant.js'
+import { useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import axios from 'axios';
+import Login from './Login';
+import Signup from './Signup';
+import Toast from './Toast';
+import { setUser, clearUser } from './slice/UserSlice.js';
+import { API_URL } from '../constant.js';
+import '../Css/LoginSignupForm.css';
 
 function Profile() {
     const user = useSelector((state) => state.user);
     const dispatch = useDispatch();
 
-    const [isLogin, setIsLogin] = useState(true)
-    const [loading, setLoading] = useState(true)
-    const [isEditing, setIsEditing] = useState(false)
-    const [toast, setToast] = useState({ message: "", type: "success" });
+    const [isLogin, setIsLogin] = useState(true);
+    const [isEditing, setIsEditing] = useState(false);
+    const [toast, setToast] = useState({ message: '', type: 'success' });
 
     const [editData, setEditData] = useState({
-        firstName: "",
-        lastName: "",
-        email: "",
-        password: "",
-        gender: "",
-    })
-    const [error, setError] = useState("")
+        firstName: '',
+        lastName: '',
+        email: '',
+        password: '',
+        gender: '',
+    });
+    const [error, setError] = useState('');
 
-    // reusable toast trigger — auto clears after 3 seconds
-    const showToast = (message, type = "success") => {
+    const showToast = (message, type = 'success') => {
         setToast({ message, type });
-        setTimeout(() => setToast({ message: "", type: "success" }), 3000);
-    }
+        setTimeout(() => setToast({ message: '', type: 'success' }), 3000);
+    };
 
     const startEditing = () => {
         setEditData({
-            firstName: user.firstName,
-            lastName: user.lastName,
-            email: user.email,
-            password: "",
-            gender: user.gender
-        })
-        setIsEditing(true)
-    }
+            firstName: user.firstName || '',
+            lastName: user.lastName || '',
+            email: user.email || '',
+            password: '',
+            gender: user.gender || '',
+        });
+        setError('');
+        setIsEditing(true);
+    };
 
     const handleEditChange = (e) => {
-        setEditData({ ...editData, [e.target.name]: e.target.value })
-    }
+        setEditData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    };
 
     const handleUpdate = async (e) => {
         e.preventDefault();
@@ -55,15 +54,16 @@ function Profile() {
                 editData,
                 { withCredentials: true }
             );
-            dispatch(setUser(response.data.updatedProfile))
+            dispatch(setUser(response.data.updatedProfile));
             setIsEditing(false);
-            setError("");
-            showToast("Profile updated successfully!");
+            setError('');
+            showToast('Profile updated successfully!');
         } catch (err) {
-            setError(err.response?.data?.err || "Update failed");
-            showToast(err.response?.data?.err || "Update failed", "error");
+            const msg = err.response?.data?.err || 'Update failed';
+            setError(msg);
+            showToast(msg, 'error');
         }
-    }
+    };
 
     const handleLogout = async () => {
         try {
@@ -73,23 +73,21 @@ function Profile() {
                 { withCredentials: true }
             );
             dispatch(clearUser());
-            showToast("Logged out successfully!");
+            showToast('Logged out successfully!');
         } catch (err) {
-            showToast("Logout failed", err);
+            showToast('Logout failed', 'error');
         }
-    }
+    };
 
     const handleLoginSuccess = (userData) => {
-        dispatch(setUser(userData))
-        showToast("Logged in successfully!");
-    }
+        dispatch(setUser(userData));
+        showToast('Logged in successfully!');
+    };
 
     const handleSignupSuccess = (userData) => {
-        dispatch(setUser(userData))
-        showToast("Account created successfully!");
-    }
-
-    if (loading) return <p>Loading...</p>
+        dispatch(setUser(userData));
+        showToast('Account created successfully!');
+    };
 
     return (
         <div className="container">
@@ -107,8 +105,12 @@ function Profile() {
                             </h2>
                             <p data-label="Email">{user.email}</p>
                             <p data-label="Gender">{user.gender}</p>
-                            <button onClick={startEditing}>Edit Profile</button>
-                            <button onClick={handleLogout}>Logout</button>
+                            <button type="button" onClick={startEditing}>
+                                Edit Profile
+                            </button>
+                            <button type="button" onClick={handleLogout}>
+                                Logout
+                            </button>
                         </>
                     ) : (
                         <form className="form" onSubmit={handleUpdate}>
@@ -118,6 +120,7 @@ function Profile() {
                                 type="text"
                                 name="firstName"
                                 placeholder="First Name"
+                                required
                                 value={editData.firstName}
                                 onChange={handleEditChange}
                             />
@@ -125,6 +128,7 @@ function Profile() {
                                 type="text"
                                 name="lastName"
                                 placeholder="Last Name"
+                                required
                                 value={editData.lastName}
                                 onChange={handleEditChange}
                             />
@@ -132,6 +136,7 @@ function Profile() {
                                 type="email"
                                 name="email"
                                 placeholder="Email"
+                                required
                                 value={editData.email}
                                 onChange={handleEditChange}
                             />
@@ -143,36 +148,19 @@ function Profile() {
                                 onChange={handleEditChange}
                             />
                             <div className="gender">
-                                <label>
-                                    <input
-                                        type="radio"
-                                        name="gender"
-                                        value="male"
-                                        checked={editData.gender === 'male'}
-                                        onChange={handleEditChange}
-                                    />{' '}
-                                    Male
-                                </label>
-                                <label>
-                                    <input
-                                        type="radio"
-                                        name="gender"
-                                        value="female"
-                                        checked={editData.gender === 'female'}
-                                        onChange={handleEditChange}
-                                    />{' '}
-                                    Female
-                                </label>
-                                <label>
-                                    <input
-                                        type="radio"
-                                        name="gender"
-                                        value="others"
-                                        checked={editData.gender === 'others'}
-                                        onChange={handleEditChange}
-                                    />{' '}
-                                    Others
-                                </label>
+                                {['male', 'female', 'others'].map((option) => (
+                                    <label key={option}>
+                                        <input
+                                            type="radio"
+                                            name="gender"
+                                            value={option}
+                                            checked={editData.gender === option}
+                                            onChange={handleEditChange}
+                                        />
+                                        {option.charAt(0).toUpperCase() +
+                                            option.slice(1)}
+                                    </label>
+                                ))}
                             </div>
                             <button type="submit">Save Changes</button>
                             <button
@@ -188,16 +176,18 @@ function Profile() {
                 <div className="form-container">
                     <div className="form-toggle">
                         <button
+                            type="button"
                             className={isLogin ? 'active' : ''}
                             onClick={() => setIsLogin(true)}
                         >
-                            SignIn
+                            Sign In
                         </button>
                         <button
+                            type="button"
                             className={!isLogin ? 'active' : ''}
                             onClick={() => setIsLogin(false)}
                         >
-                            SignUp
+                            Sign Up
                         </button>
                     </div>
                     {isLogin ? (
@@ -214,7 +204,7 @@ function Profile() {
                 </div>
             )}
         </div>
-    )
+    );
 }
 
-export default Profile
+export default Profile;
