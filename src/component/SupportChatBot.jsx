@@ -1,6 +1,5 @@
 import { useState } from 'react';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import { API_URL} from '../constant.js';
 
 export default function SupportChatbot() {
   const [open, setOpen] = useState(false);
@@ -30,7 +29,7 @@ export default function SupportChatbot() {
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_BASE}/api/chat`, {
+      const res = await fetch(`${API_URL}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -38,11 +37,23 @@ export default function SupportChatbot() {
           sessionId: getSessionId(),
         }),
       });
+
       const data = await res.json();
+
+      if(!res.ok){
+        console.error('Backend error:', res.status, data);
+        setMessages((prev) => [
+          ...prev,
+          { role: 'model', text: data.error || `Server error: ${res.status}`},
+        ]);
+        return;
+      }
+
       setMessages((prev) => [
         ...prev,
-        { role: 'model', text: data.reply || 'Sorry, something went wrong.' },
+        {role:'model', text: data.reply || 'No reply from server.'}
       ]);
+      
     } catch {
       setMessages((prev) => [
         ...prev,

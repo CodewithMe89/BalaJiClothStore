@@ -7,6 +7,7 @@ import { API_URL } from './constant.js';
 import { addProductData } from './component/slice/ProductSlice';
 import { addAllItem } from './component/slice/CartSlice';
 import { setUser, clearUser } from './component/slice/UserSlice.js';
+import SupportChatbot from './component/SupportChatBot.jsx'
 
 function App() {
     const dispatch = useDispatch();
@@ -56,6 +57,7 @@ function App() {
         <>
             <Nav />
             <Outlet />
+            <SupportChatbot />
         </>
     );
 }
