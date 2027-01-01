@@ -44,6 +44,26 @@ BalaJi ClothHouse is an online storefront that lets customers browse products, f
 ### Deployment
 - **Vercel** – Hosting for both frontend and backend
 
+## AI Customer Support Chatbot
+
+Integrated a stateful AI support assistant into the storefront using the **Google Gemini API (`@google/genai`)** and **MongoDB Atlas**.
+
+### Key Features
+- **Stateful Conversation Memory:** Stores per-browser `sessionId` threads in MongoDB (`src/Models/ChatSession.js`) so chat history persists across requests.
+- **Sliding-Window Context Management:** Caps history to the last 10 messages (`MAX_HISTORY = 10`) to control context-window growth and token usage.
+- **System Instruction Guardrails:** Uses a structured 4-part `systemInstruction` (`Role`, `Task`, `Behavior`, `Constraints`) to stay on-topic and resist prompt injection.
+- **Hallucination Mitigation:** Explicitly avoids inventing fake order statuses when live tracking data is unavailable.
+
+### Endpoint
+`POST /api/chat`
+
+**Request Body:**
+```json
+{
+  "sessionId": "user-12345",
+  "message": "What categories do you offer?"
+}
+
 ---
 
 ## 📂 Project Structure
